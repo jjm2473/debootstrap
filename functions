@@ -626,6 +626,17 @@ download_release_sig () {
 	if get "$m1/dists/$SUITE/InRelease" "$inreldest" nocache; then
 		split_inline_sig "$inreldest" "$reldest" "$relsigdest"
 		progress 100 100 DOWNREL "Downloading Release file"
+
+		# Once allow error on checking date command's "-d" option
+		# It doesn't work on busybox environment
+		set +e
+		$(date -d' ' +%s >/dev/null 2>&1) && valid_until="$(sed -n 's/^Valid-Until: *//p' "$inreldest")"
+		set -e
+		if [ -n "$valid_until" ]; then
+			if [ "$(date +%s)" -gt "$(date -d"$valid_until" +%s)" ] && [ -z "$NO_CHECK_VALID_UNTIL"  ]; then
+				error 1 EXPIRESIG "InRelease file $m1/dists/$SUITE/InRelease is expired since ($(date -d @"$expired_date" -R))"
+			fi
+		fi
 	else
 		get "$m1/dists/$SUITE/Release" "$reldest" nocache ||
 			error 1 NOGETREL "Failed getting release file %s" "$m1/dists/$SUITE/Release"
