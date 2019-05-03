@@ -1667,6 +1667,15 @@ on_exit () {
 	N_EXIT_THINGS=$(( $N_EXIT_THINGS + 1 ))
 }
 
+in_chroot() {
+	local inside="/bin/false"
+	if command -v ischroot; then
+	  inside="ischroot --default-false"
+	fi
+
+	"$inside"
+}
+
 ############################################################## fakechroot tools
 
 install_fakechroot_tools () {
