@@ -119,6 +119,7 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 	p; progress $baseprog $bases INSTCORE "Installing core packages" #2
 	ln -sf mawk "$TARGET/usr/bin/awk"
 	x_core_install base-passwd
+	setup_users_groups apt
 	x_core_install base-files
 	p; progress $baseprog $bases INSTCORE "Installing core packages" #3
 	x_core_install dpkg

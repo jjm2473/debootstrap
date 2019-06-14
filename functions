@@ -1297,6 +1297,34 @@ setup_devices_bind () {
 	ln -s /proc/self/fd/2 "$TARGET/dev/stderr"
 }
 
+setup_users_groups () {
+	case "$1" in
+	    apt)
+		# Get host _apt uid and create _apt user inside the target
+		# with the same uid to ensure that firewall rules still apply.
+		# This needs to after base-passwd has been installed.
+		# The details for the _apt user creation have been taken from
+		# apt's postinst maintainer script.
+		local uid
+		uid=$(id -u _apt 2>/dev/null || true)
+		if [ -z "$uid" ]; then
+			# Nothing to do as there is no _apt user and hence
+			# there can't be firewall rules for the _apt user.
+			return
+		fi
+		if grep -q '^_apt:' "$TARGET/etc/passwd"; then
+			# Do nothing as the _apt user already exists.
+			return
+		fi
+		echo "_apt:x:$uid:65534::/nonexistent:/usr/sbin/nologin" >> "$TARGET/etc/passwd"
+		info ADDEDAPTUSER "Added _apt user with uid %s" "$uid"
+		;;
+	    *)
+		error 1 UNKNOWNUSERSGROUPS "unknown users/groups"
+		;;
+	esac
+}
+
 setup_dselect_method () {
 	case "$1" in
 	    apt)
