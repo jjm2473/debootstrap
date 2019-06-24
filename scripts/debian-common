@@ -119,7 +119,6 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 	p; progress $baseprog $bases INSTCORE "Installing core packages" #2
 	ln -sf mawk "$TARGET/usr/bin/awk"
 	x_core_install base-passwd
-	setup_users_groups apt
 	x_core_install base-files
 	p; progress $baseprog $bases INSTCORE "Installing core packages" #3
 	x_core_install dpkg
@@ -173,8 +172,6 @@ echo
 echo \"Warning: Fake start-stop-daemon called, doing nothing\"" > "$TARGET/sbin/start-stop-daemon"
 	chmod 755 "$TARGET/sbin/start-stop-daemon"
 
-	setup_dselect_method apt
-
 	smallyes '' |
 		(in_target_failmsg CONF_REQ_FAIL "Failure while configuring required packages." "" \
 		dpkg --status-fd 8 --configure --pending --force-configure-any --force-depends 8>&1 1>&7 || echo EXITCODE $?) |
@@ -184,6 +181,9 @@ echo \"Warning: Fake start-stop-daemon called, doing nothing\"" > "$TARGET/sbin/
 	bases="$(set -- $base; echo $#)"
 
 	info UNPACKBASE "Unpacking the base system..."
+
+	setup_users_groups apt
+	setup_dselect_method apt
 
 	setup_available $required $base
 	done_predeps=
