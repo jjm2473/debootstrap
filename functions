@@ -1302,7 +1302,8 @@ setup_users_groups () {
 	    apt)
 		# Get host _apt uid and create _apt user inside the target
 		# with the same uid to ensure that firewall rules still apply.
-		# This needs to after base-passwd has been installed.
+		# This needs to happen after base-passwd has been installed and
+		# before Apt gets installed.
 		# The details for the _apt user creation have been taken from
 		# apt's postinst maintainer script.
 		local uid
@@ -1317,6 +1318,7 @@ setup_users_groups () {
 			return
 		fi
 		echo "_apt:x:$uid:65534::/nonexistent:/usr/sbin/nologin" >> "$TARGET/etc/passwd"
+		echo '_apt:*:17961:0:99999:7:::' >> "$TARGET/etc/shadow"
 		info ADDEDAPTUSER "Added _apt user with uid %s" "$uid"
 		;;
 	    *)
