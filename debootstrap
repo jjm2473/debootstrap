@@ -21,6 +21,8 @@ fi
 . "$DEBOOTSTRAP_DIR/functions"
 exec 4>&1
 
+autocolor
+
 LANG=C
 EXTRA_SUITES=""
 USE_COMPONENTS=main
@@ -129,6 +131,7 @@ usage()
       --private-key=file     read the private key from file
       --certificate=file     use the client certificate stored in file (PEM)
       --no-check-certificate do not check certificate against certificate authorities
+      --color=COLOR          use of color in output (auto, always, never)
 EOF
 }
 
@@ -150,6 +153,31 @@ if [ $# != 0 ] ; then
 	    --version)
 		echo "debootstrap $VERSION"
 		exit 0
+		;;
+	    --color|--color=?*)
+		if [ "$1" = "--color" ] && [ -n "$2" ] ; then
+			COLORCHOICE="$2"
+			shift 2
+		elif [ "$1" != "${1#--color=}" ]; then
+			COLORCHOICE="${1#--color=}"
+			shift
+		else
+			error 1 NEEDARG "option requires an argument %s" "$1"
+		fi
+		case "${COLORCHOICE}" in
+			auto)
+			autocolor
+			;;
+			always)
+			COLOR=true
+			;;
+			never)
+			COLOR=false
+			;;
+			*)
+			error 1 ARG_VAL_INVALID "Invalid value for option --color"
+			;;
+		esac
 		;;
 	    --debian-installer)
 		if ! (echo -n "" >&3) 2>/dev/null; then
