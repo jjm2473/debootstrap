@@ -28,16 +28,16 @@ work_out_debs () {
         "alpha")
             required="$(subst_package "libc6" "libc6.1" "$required")"
             base="$base pciutils"
-	    IPFWTOOL="ipchains"
+            IPFWTOOL="ipchains"
             ;;
         "arm")
             base="$base libgpmg1"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "i386")
-	    required="$(without_package "libperl5.8" "$required")"
+            required="$(without_package "libperl5.8" "$required")"
             base="$base pciutils psmisc"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "ia64")
             required="$(subst_package "libc6" "libc6.1" "$required") libreadline4"
@@ -46,16 +46,16 @@ work_out_debs () {
         "m68k")
             required="$required libreadline4"
             base="$base atari-bootstrap atari-fdisk amiga-fdisk eject mac-fdisk pmac-fdisk-cross vmelilo"
-	    IPFWTOOL="ipchains"
+            IPFWTOOL="ipchains"
             ;;
         "powerpc")
             required="$required libreadline4"
             base="$base mac-fdisk amiga-fdisk psmisc powerpc-utils pciutils hfsutils"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "sparc")
             base="$base silo eject pciutils sparc-utils"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "mips")
             base="$base dvhtool pciutils"
@@ -78,15 +78,15 @@ work_out_debs () {
             base="$(without_package "pppoe" "$base")"
             base="$(without_package "pppoeconf" "$base")"
             ;;
-	sh*)
-	    base="$base libstdc++3 gcc-3.0-base"
-	    base="$(without_package "fdutils" "$base")"
-	    required="$required libgcc1"
-	    required="$(without_package "libstdc++2.10-glibc2.2" "$required")"
-	    ;;
+        sh*)
+            base="$base libstdc++3 gcc-3.0-base"
+            base="$(without_package "fdutils" "$base")"
+            required="$required libgcc1"
+            required="$(without_package "libstdc++2.10-glibc2.2" "$required")"
+            ;;
         "amd64")
             base="$base pciutils psmisc"
-	    IPFWTOOL="iptables"
+            IPFWTOOL="iptables"
             ;;
         *)
             # who knows?
@@ -131,11 +131,11 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 
 second_stage_install () {
     x_core_install () {
-	smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
+        smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
     }
 
     p () {
-	baseprog="$(($baseprog + ${1:-1}))"
+        baseprog="$(($baseprog + ${1:-1}))"
     }
 
     setup_proc

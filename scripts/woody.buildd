@@ -22,18 +22,18 @@ work_out_debs () {
     case $ARCH in
         "alpha")
             required="$(without_package "libc6" "$required") libc6.1"
-	    base="$(without_package "libc6-dev" "$base") libc6.1-dev"
+        base="$(without_package "libc6-dev" "$base") libc6.1-dev"
             ;;
         "arm")
             ;;
         "i386")
             ;;
         "ia64")
-	    required="$(without_package "libc6" "$required") libc6.1 gcc-2.96-base libreadline4"
-	    base="$(without_package "cpp-2.95" "$base") cpp-2.96"
-	    base="$(without_package "gcc-2.95" "$base") gcc-2.96"
-	    base="$(without_package "g++-2.95" "$base") g++-2.96"
-	    base="$(without_package "libc6-dev" "$base") libc6.1-dev elilo efibootmgr dosfstools libparted1.4 parted"
+        required="$(without_package "libc6" "$required") libc6.1 gcc-2.96-base libreadline4"
+        base="$(without_package "cpp-2.95" "$base") cpp-2.96"
+        base="$(without_package "gcc-2.95" "$base") gcc-2.96"
+        base="$(without_package "g++-2.95" "$base") g++-2.96"
+        base="$(without_package "libc6-dev" "$base") libc6.1-dev elilo efibootmgr dosfstools libparted1.4 parted"
             ;;
         "m68k")
             ;;
@@ -49,8 +49,8 @@ work_out_debs () {
             ;;
         s390|s390x)
             ;;
-	sh*)
-	    ;;
+    sh*)
+        ;;
         *)
             # who knows?
             ;;
@@ -92,11 +92,11 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 
 second_stage_install () {
     x_core_install () {
-	smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
+        smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
     }
 
     p () {
-	baseprog="$(($baseprog + ${1:-1}))"
+        baseprog="$(($baseprog + ${1:-1}))"
     }
 
     setup_proc

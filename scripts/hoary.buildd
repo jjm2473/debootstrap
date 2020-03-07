@@ -24,18 +24,18 @@ work_out_debs () {
             ;;
         "i386")
             ;;
-	"powerpc")
-	    ;;
+        "powerpc")
+            ;;
         "ia64")
             required="$(subst_package "libc6" "libc6.1" "$required")"
             base="$(subst_package "libc6-dev" "libc6.1-dev" "$base")"
             base="$base libunwind7 libunwind7-dev"
             ;;
 
-	# Unsupported architectures:
+        # Unsupported architectures:
         "alpha")
             required="$(subst_package "libc6" "libc6.1" "$required")"
-	    base="$(subst_package "libc6-dev" "libc6.1-dev" "$base")"
+            base="$(subst_package "libc6-dev" "libc6.1-dev" "$base")"
             ;;
         *)
             # who knows?
@@ -83,10 +83,10 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 
 second_stage_install () {
     x_core_install () {
-	smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
+        smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
     }
     p () {
-	baseprog="$(($baseprog + ${1:-1}))"
+        baseprog="$(($baseprog + ${1:-1}))"
     }
 
     DEBIAN_FRONTEND=noninteractive

@@ -74,11 +74,11 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 
 second_stage_install () {
     x_core_install () {
-	smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
+        smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
     }
 
     p () {
-	baseprog="$(($baseprog + ${1:-1}))"
+        baseprog="$(($baseprog + ${1:-1}))"
     }
 
     setup_proc

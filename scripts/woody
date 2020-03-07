@@ -25,16 +25,16 @@ work_out_debs () {
         "alpha")
             required="$(without_package "libc6" "$required") libc6.1"
             base="$base setserial aboot pciutils"
-	    IPFWTOOL="ipchains"
+            IPFWTOOL="ipchains"
             ;;
         "arm")
             base="$base setserial libgpmg1"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "i386")
             required="$(without_package "libperl5.6" "$required") mbr"
             base="$base lilo pciutils setserial syslinux psmisc pcmcia-cs"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "ia64")
             required="$(without_package "libc6" "$required") libc6.1 gcc-2.96-base"
@@ -42,15 +42,15 @@ work_out_debs () {
             ;;
         "m68k")
             base="$base atari-bootstrap atari-fdisk amiga-fdisk eject mac-fdisk pmac-fdisk-cross setserial vmelilo"
-	    IPFWTOOL="ipchains"
+            IPFWTOOL="ipchains"
             ;;
         "powerpc")
             base="$base quik mac-fdisk amiga-fdisk psmisc powerpc-utils setserial pciutils hfsutils yaboot pcmcia-cs"
-	    IPFWTOOL="ipchains iptables"
+            IPFWTOOL="ipchains iptables"
             ;;
         "sparc")
             base="$base silo eject pciutils sparc-utils"
-	    IPFWTOOL="ipchains iptables"
+        IPFWTOOL="ipchains iptables"
             ;;
         "mips")
             base="$base dvhtool pciutils setserial" # pcmcia-cs
@@ -117,11 +117,11 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 
 second_stage_install () {
     x_core_install () {
-	smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
+        smallyes '' | in_target dpkg --force-depends --install $(debfor "$@")
     }
 
     p () {
-	baseprog="$(($baseprog + ${1:-1}))"
+        baseprog="$(($baseprog + ${1:-1}))"
     }
 
     setup_proc
