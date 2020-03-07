@@ -38,9 +38,9 @@ work_out_debs () {
 	fi
 
 	case $MIRRORS in
-	    https://*)
-		base="$base apt-transport-https ca-certificates"
-		;;
+		https://*)
+			base="$base apt-transport-https ca-certificates"
+			;;
 	esac
 }
 

@@ -141,296 +141,296 @@ fi
 ###########################################################################
 
 if [ $# != 0 ] ; then
-    while true ; do
-	case "$1" in
-	    --help)
-		usage
-		exit 0
-		;;
-	    --version)
-		echo "debootstrap $VERSION"
-		exit 0
-		;;
-	    --debian-installer)
-		if ! (echo -n "" >&3) 2>/dev/null; then
-			error 1 ARG_DIBYHAND "If running debootstrap by hand, don't use --debian-installer"
-		fi
-		USE_DEBIANINSTALLER_INTERACTION=yes
-		shift
-		;;
-	    --foreign)
-		check_conflicting_option "$1"
-		if [ -n "$LOOSEN_CONFLICTING_RESTRICTION" ]; then
-			WHAT_TO_DO="first_stage"
-		else
-			WHAT_TO_DO="finddebs dldebs save_variables first_stage"
-			fi
-		shift
-		;;
-	    --second-stage)
-		check_conflicting_option "$1"
-		WHAT_TO_DO="second_stage"
-		SECOND_STAGE_ONLY=true
-		shift
-		;;
-	    --second-stage-target|--second-stage-target=?*)
-		if [ "$SECOND_STAGE_ONLY" != "true" ] ; then
-			error 1 STAGE2ONLY "option %s only applies in the second stage" "$1"
-		fi
-		if [ "$1" = "--second-stage-target" ] && [ -n "$2" ] ; then
-			CHROOTDIR="$2"
-			shift 2
-		elif [ "$1" != "${1#--second-stage-target=}" ]; then
-			CHROOTDIR="${1#--second-stage-target=}"
-			shift
-		else
-			error 1 NEEDARG "option requires an argument: %s" "$1"
-		fi
-		;;
-	    --print-debs)
-		check_conflicting_option "$1"
-		WHAT_TO_DO="finddebs printdebs kill_target"
-		shift
-		;;
-	    --download-only)
-		check_conflicting_option "$1"
-		WHAT_TO_DO="finddebs dldebs"
-		shift
-		;;
-	    --make-tarball|--make-tarball=?*)
-		check_conflicting_option "$1"
-		WHAT_TO_DO="finddebs dldebs save_variables maketarball kill_target"
-		if [ "$1" = "--make-tarball" ] && [ -n "$2" ] ; then
-			MAKE_TARBALL="$2"
-			shift 2
-		elif [ "$1" != "${1#--make-tarball=}" ]; then
-			MAKE_TARBALL="${1#--make-tarball=}"
-			shift
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		;;
-	    --resolve-deps)
-		# redundant, but avoids breaking compatibility
-		RESOLVE_DEPS=true
-		shift
-		;;
-	    --no-resolve-deps)
-		RESOLVE_DEPS=false
-		shift
-		;;
-	    --log-extra-deps)
-		LOG_EXTRA_DEPS=true
-		shift
-		;;
-	    --keep-debootstrap-dir)
-		KEEP_DEBOOTSTRAP_DIR=true
-		shift
-		;;
-	    --arch|--arch=?*)
-		if [ "$1" = "--arch" ] && [ -n "$2" ] ; then
-			ARCH="$2"
-			shift 2
-		elif [ "$1" != "${1#--arch=}" ]; then
-			ARCH="${1#--arch=}"
-			shift
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		;;
-	    --extractor|--extractor=?*)
-		if [ "$1" = "--extractor" ] && [ -n "$2" ] ; then
-			EXTRACTOR_OVERRIDE="$2"
-			shift 2
-		elif [ "$1" != "${1#--extractor=}" ]; then
-			EXTRACTOR_OVERRIDE="${1#--extractor=}"
-			shift
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		if valid_extractor "$EXTRACTOR_OVERRIDE"; then
-			if ! in_path "$EXTRACTOR_OVERRIDE"; then
-				error 1 MISSINGEXTRACTOR "The selected extractor cannot be found: %s" "$EXTRACTOR_OVERRIDE"
-			fi
-		else
-			error 1 BADEXTRACTOR "%s: unknown extractor" "$EXTRACTOR_OVERRIDE"
-		fi
-		;;
-	    --unpack-tarball|--unpack-tarball=?*)
-		if [ "$1" = "--unpack-tarball" ] && [ -n "$2" ] ; then
-			check_conflicting_option "$1"
-			if [ -n "$LOOSEN_CONFLICTING_RESTRICTION" ]; then
-				WHAT_TO_DO="first_stage"
-			else
-				WHAT_TO_DO="first_stage second_stage"
-			fi
-			UNPACK_TARBALL="$2"
-			shift 2
-		elif [ "$1" != "${1#--unpack-tarball=}" ]; then
-			check_conflicting_option "$1"
-			if [ -n "$LOOSEN_CONFLICTING_RESTRICTION" ]; then
-				WHAT_TO_DO="first_stage"
-			else
-				WHAT_TO_DO="first_stage second_stage"
-			fi
-			UNPACK_TARBALL="${1#--unpack-tarball=}"
-			shift
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		if [ ! -f "$UNPACK_TARBALL" ] ; then
-			error 1 NOTARBALL "%s: No such file or directory" "$UNPACK_TARBALL"
-		fi
-		;;
-	    --include|--include=?*)
-		if [ "$1" = "--include" ] && [ -n "$2" ]; then
-			ADDITIONAL="$2"
-			shift 2
-		elif [ "$1" != "${1#--include=}" ]; then
-			ADDITIONAL="${1#--include=}"
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		ADDITIONAL="$(echo "$ADDITIONAL" | tr , " ")"
-		;;
-	    --exclude|--exclude=?*)
-		if [ "$1" = "--exclude" ] && [ -n "$2" ]; then
-			EXCLUDE="$2"
-			shift 2
-		elif [ "$1" != "${1#--exclude=}" ]; then
-			EXCLUDE="${1#--exclude=}"
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		EXCLUDE="$(echo "$EXCLUDE" | tr , " ")"
-		;;
-	    --verbose)
-		VERBOSE=true
-		export VERBOSE
-		shift 1
-		;;
-	    --extra-suites|--extra-suites=?*)
-		if [ "$1" = "--extra-suites" ] && [ -n "$2" ]; then
-			EXTRA_SUITES="$2"
-			shift 2
-		elif [ "$1" != "${1#--extra-suites=}" ]; then
-			EXTRA_SUITES="${1#--extra-suites=}"
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		EXTRA_SUITES="$(echo "$EXTRA_SUITES" | tr , " ")"
-		;;
-	    --components|--components=?*)
-		if [ "$1" = "--components" ] && [ -n "$2" ]; then
-			USE_COMPONENTS="$2"
-			shift 2
-		elif [ "$1" != "${1#--components=}" ]; then
-			USE_COMPONENTS="${1#--components=}"
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		USE_COMPONENTS="$(echo "$USE_COMPONENTS" | tr , "|")"
-		;;
-	    --variant|--variant=?*)
-		if [ "$1" = "--variant" ] && [ -n "$2" ]; then
-			VARIANT="$2"
-			shift 2
-		elif [ "$1" != "${1#--variant=}" ]; then
-			VARIANT="${1#--variant=}"
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		;;
-	    --cache-dir|--cache-dir=?*)
-		# Okay, let's check user's option
-		if [ "$1" = "--cache-dir" ] && [ -n "$2" ] ; then
-			CACHE_DIR="$2"
-			shift 2
-		elif [ "$1" != "${1#--cache-dir=}" ]; then
-			CACHE_DIR="${1#--cache-dir=}"
-			shift
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		if [ ! -z "${CACHE_DIR##/*}" ]; then
-			error 1 NOTABSOLUTEPATH "cache directory should be specified with an absolute path"
-		fi
-		if [ ! -d "$CACHE_DIR" ] ; then
-			error 1 NOCACHEDIR "%s: No such directory" "$CACHE_DIR"
-		fi
-		;;
-	    --merged-usr)
-		MERGED_USR=yes
-		shift
-		;;
-	    --no-merged-usr)
-		MERGED_USR=no
-		shift
-		;;
-	    --keyring|--keyring=?*)
-		if ! gpgv --version >/dev/null 2>&1; then
-			error 1 NEEDGPGV "gpgv not installed, but required for Release verification"
-		fi
-		if [ "$1" = "--keyring" ] && [ -n "$2" ]; then
-			KEYRING="$2"
-			shift 2
-		elif [ "$1" != "${1#--keyring=}" ]; then
-			KEYRING="${1#--keyring=}"
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		if [ ! -e "$KEYRING" ]; then
-			error 1 KEYRING "specified keyring file ($KEYRING) not found"
-		fi
-		;;
-	    --no-check-gpg)
-			shift 1
-			DISABLE_KEYRING=1
-		;;
-	    --force-check-gpg)
-			shift 1
-			FORCE_KEYRING=1
-		;;
-	    --certificate|--certificate=?*)
-		if [ "$1" = "--certificate" ] && [ -n "$2" ]; then
-			CERTIFICATE="--certificate=$2"
-			shift 2
-		elif [ "$1" != "${1#--certificate=}" ]; then
-			CERTIFICATE="--certificate=${1#--certificate=}" 
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		;;
-	    --private-key|--private-key=?*)
-		if [ "$1" = "--private-key" ] && [ -n "$2" ]; then
-			PRIVATEKEY="--private-key=$2"
-			shift 2
-		elif [ "$1" != "${1#--private-key=}" ]; then
-			PRIVATEKEY="--private-key=${1#--private-key=}" 
-			shift 1
-		else
-			error 1 NEEDARG "option requires an argument %s" "$1"
-		fi
-		;;
-	    --no-check-certificate)
-		CHECKCERTIF="--no-check-certificate"
-		shift
-		;;
-	    -*)
-		error 1 BADARG "unrecognized or invalid option %s" "$1"
-		;;
-	    *)
-		break
-		;;
-	esac
-    done
+	while true ; do
+		case "$1" in
+			--help)
+				usage
+				exit 0
+				;;
+			--version)
+				echo "debootstrap $VERSION"
+				exit 0
+				;;
+			--debian-installer)
+				if ! (echo -n "" >&3) 2>/dev/null; then
+					error 1 ARG_DIBYHAND "If running debootstrap by hand, don't use --debian-installer"
+				fi
+				USE_DEBIANINSTALLER_INTERACTION=yes
+				shift
+				;;
+			--foreign)
+				check_conflicting_option "$1"
+				if [ -n "$LOOSEN_CONFLICTING_RESTRICTION" ]; then
+					WHAT_TO_DO="first_stage"
+				else
+					WHAT_TO_DO="finddebs dldebs save_variables first_stage"
+					fi
+				shift
+				;;
+			--second-stage)
+				check_conflicting_option "$1"
+				WHAT_TO_DO="second_stage"
+				SECOND_STAGE_ONLY=true
+				shift
+				;;
+			--second-stage-target|--second-stage-target=?*)
+				if [ "$SECOND_STAGE_ONLY" != "true" ] ; then
+					error 1 STAGE2ONLY "option %s only applies in the second stage" "$1"
+				fi
+				if [ "$1" = "--second-stage-target" ] && [ -n "$2" ] ; then
+					CHROOTDIR="$2"
+					shift 2
+				elif [ "$1" != "${1#--second-stage-target=}" ]; then
+					CHROOTDIR="${1#--second-stage-target=}"
+					shift
+				else
+					error 1 NEEDARG "option requires an argument: %s" "$1"
+				fi
+				;;
+			--print-debs)
+				check_conflicting_option "$1"
+				WHAT_TO_DO="finddebs printdebs kill_target"
+				shift
+				;;
+			--download-only)
+				check_conflicting_option "$1"
+				WHAT_TO_DO="finddebs dldebs"
+				shift
+				;;
+			--make-tarball|--make-tarball=?*)
+				check_conflicting_option "$1"
+				WHAT_TO_DO="finddebs dldebs save_variables maketarball kill_target"
+				if [ "$1" = "--make-tarball" ] && [ -n "$2" ] ; then
+					MAKE_TARBALL="$2"
+					shift 2
+				elif [ "$1" != "${1#--make-tarball=}" ]; then
+					MAKE_TARBALL="${1#--make-tarball=}"
+					shift
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				;;
+			--resolve-deps)
+				# redundant, but avoids breaking compatibility
+				RESOLVE_DEPS=true
+				shift
+				;;
+			--no-resolve-deps)
+				RESOLVE_DEPS=false
+				shift
+				;;
+			--log-extra-deps)
+				LOG_EXTRA_DEPS=true
+				shift
+				;;
+			--keep-debootstrap-dir)
+				KEEP_DEBOOTSTRAP_DIR=true
+				shift
+				;;
+			--arch|--arch=?*)
+				if [ "$1" = "--arch" ] && [ -n "$2" ] ; then
+					ARCH="$2"
+					shift 2
+				elif [ "$1" != "${1#--arch=}" ]; then
+					ARCH="${1#--arch=}"
+					shift
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				;;
+			--extractor|--extractor=?*)
+				if [ "$1" = "--extractor" ] && [ -n "$2" ] ; then
+					EXTRACTOR_OVERRIDE="$2"
+					shift 2
+				elif [ "$1" != "${1#--extractor=}" ]; then
+					EXTRACTOR_OVERRIDE="${1#--extractor=}"
+					shift
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				if valid_extractor "$EXTRACTOR_OVERRIDE"; then
+					if ! in_path "$EXTRACTOR_OVERRIDE"; then
+						error 1 MISSINGEXTRACTOR "The selected extractor cannot be found: %s" "$EXTRACTOR_OVERRIDE"
+					fi
+				else
+					error 1 BADEXTRACTOR "%s: unknown extractor" "$EXTRACTOR_OVERRIDE"
+				fi
+				;;
+			--unpack-tarball|--unpack-tarball=?*)
+				if [ "$1" = "--unpack-tarball" ] && [ -n "$2" ] ; then
+					check_conflicting_option "$1"
+					if [ -n "$LOOSEN_CONFLICTING_RESTRICTION" ]; then
+						WHAT_TO_DO="first_stage"
+					else
+						WHAT_TO_DO="first_stage second_stage"
+					fi
+					UNPACK_TARBALL="$2"
+					shift 2
+				elif [ "$1" != "${1#--unpack-tarball=}" ]; then
+					check_conflicting_option "$1"
+					if [ -n "$LOOSEN_CONFLICTING_RESTRICTION" ]; then
+						WHAT_TO_DO="first_stage"
+					else
+						WHAT_TO_DO="first_stage second_stage"
+					fi
+					UNPACK_TARBALL="${1#--unpack-tarball=}"
+					shift
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				if [ ! -f "$UNPACK_TARBALL" ] ; then
+					error 1 NOTARBALL "%s: No such file or directory" "$UNPACK_TARBALL"
+				fi
+				;;
+			--include|--include=?*)
+				if [ "$1" = "--include" ] && [ -n "$2" ]; then
+					ADDITIONAL="$2"
+					shift 2
+				elif [ "$1" != "${1#--include=}" ]; then
+					ADDITIONAL="${1#--include=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				ADDITIONAL="$(echo "$ADDITIONAL" | tr , " ")"
+				;;
+			--exclude|--exclude=?*)
+				if [ "$1" = "--exclude" ] && [ -n "$2" ]; then
+					EXCLUDE="$2"
+					shift 2
+				elif [ "$1" != "${1#--exclude=}" ]; then
+					EXCLUDE="${1#--exclude=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				EXCLUDE="$(echo "$EXCLUDE" | tr , " ")"
+				;;
+			--verbose)
+				VERBOSE=true
+				export VERBOSE
+				shift 1
+				;;
+			--extra-suites|--extra-suites=?*)
+				if [ "$1" = "--extra-suites" ] && [ -n "$2" ]; then
+					EXTRA_SUITES="$2"
+					shift 2
+				elif [ "$1" != "${1#--extra-suites=}" ]; then
+					EXTRA_SUITES="${1#--extra-suites=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				EXTRA_SUITES="$(echo "$EXTRA_SUITES" | tr , " ")"
+				;;
+			--components|--components=?*)
+				if [ "$1" = "--components" ] && [ -n "$2" ]; then
+					USE_COMPONENTS="$2"
+					shift 2
+				elif [ "$1" != "${1#--components=}" ]; then
+					USE_COMPONENTS="${1#--components=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				USE_COMPONENTS="$(echo "$USE_COMPONENTS" | tr , "|")"
+				;;
+			--variant|--variant=?*)
+				if [ "$1" = "--variant" ] && [ -n "$2" ]; then
+					VARIANT="$2"
+					shift 2
+				elif [ "$1" != "${1#--variant=}" ]; then
+					VARIANT="${1#--variant=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				;;
+			--cache-dir|--cache-dir=?*)
+				# Okay, let's check user's option
+				if [ "$1" = "--cache-dir" ] && [ -n "$2" ] ; then
+					CACHE_DIR="$2"
+					shift 2
+				elif [ "$1" != "${1#--cache-dir=}" ]; then
+					CACHE_DIR="${1#--cache-dir=}"
+					shift
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				if [ ! -z "${CACHE_DIR##/*}" ]; then
+					error 1 NOTABSOLUTEPATH "cache directory should be specified with an absolute path"
+				fi
+				if [ ! -d "$CACHE_DIR" ] ; then
+					error 1 NOCACHEDIR "%s: No such directory" "$CACHE_DIR"
+				fi
+				;;
+			--merged-usr)
+				MERGED_USR=yes
+				shift
+				;;
+			--no-merged-usr)
+				MERGED_USR=no
+				shift
+				;;
+			--keyring|--keyring=?*)
+				if ! gpgv --version >/dev/null 2>&1; then
+					error 1 NEEDGPGV "gpgv not installed, but required for Release verification"
+				fi
+				if [ "$1" = "--keyring" ] && [ -n "$2" ]; then
+					KEYRING="$2"
+					shift 2
+				elif [ "$1" != "${1#--keyring=}" ]; then
+					KEYRING="${1#--keyring=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				if [ ! -e "$KEYRING" ]; then
+					error 1 KEYRING "specified keyring file ($KEYRING) not found"
+				fi
+				;;
+			--no-check-gpg)
+					shift 1
+					DISABLE_KEYRING=1
+				;;
+			--force-check-gpg)
+					shift 1
+					FORCE_KEYRING=1
+				;;
+			--certificate|--certificate=?*)
+				if [ "$1" = "--certificate" ] && [ -n "$2" ]; then
+					CERTIFICATE="--certificate=$2"
+					shift 2
+				elif [ "$1" != "${1#--certificate=}" ]; then
+					CERTIFICATE="--certificate=${1#--certificate=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				;;
+			--private-key|--private-key=?*)
+				if [ "$1" = "--private-key" ] && [ -n "$2" ]; then
+					PRIVATEKEY="--private-key=$2"
+					shift 2
+				elif [ "$1" != "${1#--private-key=}" ]; then
+					PRIVATEKEY="--private-key=${1#--private-key=}"
+					shift 1
+				else
+					error 1 NEEDARG "option requires an argument %s" "$1"
+				fi
+				;;
+			--no-check-certificate)
+				CHECKCERTIF="--no-check-certificate"
+				shift
+				;;
+			-*)
+				error 1 BADARG "unrecognized or invalid option %s" "$1"
+				;;
+			*)
+				break
+				;;
+		esac
+	done
 fi
 
 ###########################################################################

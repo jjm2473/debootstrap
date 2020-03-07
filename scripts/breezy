@@ -6,8 +6,8 @@ variants - buildd
 force_md5
 
 case $ARCH in
-  alpha|ia64) LIBC="libc6.1" ;;
-  *)          LIBC="libc6" ;;
+    alpha|ia64) LIBC="libc6.1" ;;
+    *)          LIBC="libc6" ;;
 esac
 
 work_out_debs () {

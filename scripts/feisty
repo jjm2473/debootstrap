@@ -1,10 +1,10 @@
 case $ARCH in
-  amd64|i386|powerpc|sparc)
-    default_mirror http://old-releases.ubuntu.com/ubuntu
-    ;;
-  *)
-    default_mirror http://ports.ubuntu.com/ubuntu-ports
-    ;;
+    amd64|i386|powerpc|sparc)
+        default_mirror http://old-releases.ubuntu.com/ubuntu
+        ;;
+    *)
+        default_mirror http://ports.ubuntu.com/ubuntu-ports
+        ;;
 esac
 mirror_style release
 download_style apt
@@ -16,8 +16,8 @@ if doing_variant fakechroot; then
 fi
 
 case $ARCH in
-  alpha|ia64) LIBC="libc6.1" ;;
-  *)          LIBC="libc6" ;;
+    alpha|ia64) LIBC="libc6.1" ;;
+    *)          LIBC="libc6" ;;
 esac
 
 work_out_debs () {

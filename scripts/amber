@@ -1,6 +1,6 @@
 
 # For PureOS "amber"
-# PureOS: https://www.pureos.net/ 
+# PureOS: https://www.pureos.net/
 # Contact: https://tracker.pureos.net/
 
 mirror_style release
@@ -43,9 +43,9 @@ work_out_debs () {
 	fi
 
 	case $MIRRORS in
-	    https://*)
-		base="$base ca-certificates"
-		;;
+		https://*)
+			base="$base ca-certificates"
+			;;
 	esac
 }
 
