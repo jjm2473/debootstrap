@@ -6,11 +6,11 @@ keyring /usr/share/keyrings/debian-archive-keyring.gpg
 
 # include common settings
 if [ -e "$DEBOOTSTRAP_DIR/scripts/debian-common" ]; then
- . "$DEBOOTSTRAP_DIR/scripts/debian-common"
+	. "$DEBOOTSTRAP_DIR/scripts/debian-common"
 elif [ -e /debootstrap/debian-common ]; then
- . /debootstrap/debian-common
+	. /debootstrap/debian-common
 elif [ -e "$DEBOOTSTRAP_DIR/debian-common" ]; then
- . "$DEBOOTSTRAP_DIR/debian-common"
+	. "$DEBOOTSTRAP_DIR/debian-common"
 else
- error 1 NOCOMMON "File not found: debian-common"
+	error 1 NOCOMMON "File not found: debian-common"
 fi

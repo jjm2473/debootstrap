@@ -604,23 +604,23 @@ fi
 
 # Use of fd's by functions/scripts:
 #
-#    stdin/stdout/stderr: used normally
-#    fd 4: I:/W:/etc information
-#    fd 5,6: spare for functions
-#    fd 7,8: spare for scripts
+#	stdin/stdout/stderr: used normally
+#	fd 4: I:/W:/etc information
+#	fd 5,6: spare for functions
+#	fd 7,8: spare for scripts
 
 if [ "$USE_DEBIANINSTALLER_INTERACTION" = yes ]; then
-	#    stdout=stderr: full log of debootstrap run
-	#    fd 3: I:/W:/etc information
+	#	stdout=stderr: full log of debootstrap run
+	#	fd 3: I:/W:/etc information
 	exec 4>&3
 elif am_doing_phase printdebs; then
-	#    stderr: I:/W:/etc information
-	#    stdout: debs needed
+	#	stderr: I:/W:/etc information
+	#	stdout: debs needed
 	exec 4>&2
 else
-	#    stderr: used in exceptional circumstances only
-	#    stdout: I:/W:/etc information
-	#    $TARGET/debootstrap/debootstrap.log: full log of debootstrap run
+	#	stderr: used in exceptional circumstances only
+	#	stdout: I:/W:/etc information
+	#	$TARGET/debootstrap/debootstrap.log: full log of debootstrap run
 	exec 4>&1
 	exec >>"$TARGET/debootstrap/debootstrap.log"
 	exec 2>&1
