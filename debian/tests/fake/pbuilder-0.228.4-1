@@ -19,7 +19,7 @@ if test -z "$chroot" || test -z "$1"; then
 fi
 
 mkdir -p "$chroot/dev/pts"
-mount -t devpts none "$chroot/dev/pts" -onoexec,nosuid,gid=5,mode=620
+mount -t devpts none "$chroot/dev/pts" -onoexec,nosuid,gid=5,mode=620,x-gvfs-hide
 
 ls -l "$chroot/dev/ptmx" | sed -e 's/^/# fake-pbuilder: /' >&2
 ls -l "$chroot/dev/pts/ptmx" | sed -e 's/^/# fake-pbuilder: /' >&2

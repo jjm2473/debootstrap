@@ -18,8 +18,8 @@ fi
 devpts_options="noexec,nosuid,gid=5,mode=620"
 
 mkdir -p "$BUILDPLACE/dev/pts"
-if ! mount -t devpts none "$BUILDPLACE/dev/pts" -o "$devpts_options,newinstance,ptmxmode=666"; then
-    mount -t devpts none "$BUILDPLACE/dev/pts" -o "$devpts_options"
+if ! mount -t devpts none "$BUILDPLACE/dev/pts" -o "$devpts_options,newinstance,ptmxmode=666,x-gvfs-hide"; then
+    mount -t devpts none "$BUILDPLACE/dev/pts" -o "$devpts_options,x-gvfs-hide"
 fi
 
 mounted_ptmx=no

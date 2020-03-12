@@ -1159,9 +1159,9 @@ setup_proc () {
 		umount_on_exit /proc
 		umount "$TARGET/proc" 2>/dev/null || true
 		if [ "$HOST_OS" = kfreebsd ]; then
-			in_target mount -t linprocfs proc /proc
+			in_target mount -t linprocfs proc /proc -o x-gvfs-hide
 		else
-			mount -t linprocfs proc "$TARGET/proc"
+			mount -t linprocfs proc "$TARGET/proc" -o x-gvfs-hide
 		fi
 		;;
 	    hurd*)
@@ -1180,7 +1180,7 @@ setup_proc () {
 		# some container environment are used at second-stage, it already treats /proc and so on
 		if [ -z "$(ls -A "$TARGET/proc")" ]; then
 			# second-stage in docker, we cannot detect it is inside docker... just ignore warning
-			in_target mount -t proc proc /proc || true
+			in_target mount -t proc proc /proc -o x-gvfs-hide || true
 			umount_on_exit /proc
 		fi
 		if [ -n "$(ls -A "$TARGET/sys")" ] && \
@@ -1190,7 +1190,7 @@ setup_proc () {
 				umount "$TARGET/sys" 2>/dev/null || true
 		else
 			# second-stage in docker, we cannot detect it is inside docker... just ignore warning
-			in_target mount -t sysfs sysfs /sys || true
+			in_target mount -t sysfs sysfs /sys -o x-gvfs-hide || true
 			umount_on_exit /sys
 		fi
 		on_exit clear_mtab
@@ -1239,9 +1239,9 @@ setup_dynamic_devices () {
 
 	case "$HOST_OS" in
 	    kfreebsd*)
-		in_target mount -t devfs devfs /dev ;;
+		in_target mount -t devfs devfs /dev -o x-gvfs-hide ;;
 	    freebsd)
-		mount -t devfs devfs "$TARGET/dev" ;;
+		mount -t devfs devfs "$TARGET/dev" -o x-gvfs-hide ;;
 	    hurd*)
 	        # Use the setup-translators of the hurd package
 	        in_target /usr/lib/hurd/setup-translators -k ;;
@@ -1295,7 +1295,7 @@ setup_devices_fakechroot () {
 }
 
 setup_devices_bind () {
-	mount -t tmpfs nodev "$TARGET/dev"
+	mount -t tmpfs nodev "$TARGET/dev" -o x-gvfs-hide
 	umount_on_exit /dev
 	for device in null zero full random urandom tty pts shm ptmx; do
 		if [ -d "/dev/$device" ]; then
