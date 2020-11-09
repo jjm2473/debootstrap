@@ -1,1 +1,41 @@
-sid
+default_mirror https://pkgmaster.devuan.org/merged
+mirror_style release
+download_style apt
+finddebs_style from-indices
+variants - buildd fakechroot minbase
+keyring /usr/share/keyrings/devuan-archive-keyring.gpg
+
+# include common settings
+if [ -e "$DEBOOTSTRAP_DIR/scripts/debian-common" ]; then
+	. "$DEBOOTSTRAP_DIR/scripts/debian-common"
+elif [ -e /debootstrap/debian-common ]; then
+	. /debootstrap/debian-common
+elif [ -e "$DEBOOTSTRAP_DIR/debian-common" ]; then
+	. "$DEBOOTSTRAP_DIR/debian-common"
+else
+	error 1 NOCOMMON "File not found: debian-common"
+fi
+
+work_out_debs() {
+	required="$(get_debs Priority: required)"
+	devuan_required="devuan-keyring sysvinit-core"
+
+	if doing_variant - || doing_variant fakechroot; then
+		base="$(get_debs Priority: important) $devuan_required"
+	elif doing_variant buildd; then
+		base="apt build-essential $devuan_required"
+	elif doing_variant minbase; then
+		base="apt $devuan_required"
+	fi
+
+	if doing_variant fakechroot; then
+		# ldd.fake needs binutils
+		required="$required binutils"
+	fi
+
+	case $MIRRORS in
+	https://*)
+		base="$base apt-transport-https ca-certificates"
+		;;
+	esac
+}
