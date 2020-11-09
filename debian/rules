@@ -6,6 +6,8 @@ else ifeq (0,$(shell dpkg-vendor --derives-from Tanglu; echo $$?))
   KEYRING := tanglu-archive-keyring
 else ifeq (0,$(shell dpkg-vendor --derives-from Kali; echo $$?))
   KEYRING := kali-archive-keyring
+else ifeq (0,$(shell dpkg-vendor --derives-from Devuan; echo $$?))
+  KEYRING := devuan-keyring
 else
   KEYRING := debian-archive-keyring
 endif
