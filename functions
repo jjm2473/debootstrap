@@ -902,7 +902,7 @@ download_main () {
 	m1="${MIRRORS%% *}"
 
 	:>"$TARGET/debootstrap/debpaths"
-	for p in "$@"; do
+	for p in $*; do
 		for s in $SUITE $EXTRA_SUITES; do
 			for c in $COMPONENTS; do
 				local details=""
