@@ -200,6 +200,17 @@ in a chroot:
      main # mount sysfs sid-root/sys -t sysfs
      main # cp /etc/hosts sid-root/etc/hosts
      main # chroot sid-root /bin/bash
+.PP
+If the chroot is on a filesystem mounted with nodev, or mknod was prohibited, e.g.
+when running in a container, then you need to bind mount /dev before entering:
+.PP
+    main # debootstrap sid sid-root http://deb.debian.org/debian/
+    [ ... watch it download the whole system ]
+    main # mount --bind /proc sid-root/proc
+    main # mount --bind /sys sid-root/sys
+    main # mount --bind /dev sid-root/dev
+    main # chroot sid-root /bin/bash
+.PP
 .SH AUTHOR
 .B debootstrap
 was written by Anthony Towns <ajt@debian.org>.
