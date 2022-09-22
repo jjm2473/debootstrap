@@ -27,7 +27,7 @@ error () {
 	err="$1"
 	name="$2"
 	fmt="$3"
-	shift; shift; shift
+	shift 3
 	if [ "$USE_DEBIANINSTALLER_INTERACTION" ]; then
 		(echo "E: $name"
 		for x in "$@"; do echo "EA: $x"; done
@@ -43,7 +43,7 @@ warning () {
 	local name fmt x
 	name="$1"
 	fmt="$2"
-	shift; shift
+	shift 2
 	if [ "$USE_DEBIANINSTALLER_INTERACTION" ]; then
 		(echo "W: $name"
 		for x in "$@"; do echo "WA: $x"; done
@@ -58,7 +58,7 @@ info () {
 	local name fmt x
 	name="$1"
 	fmt="$2"
-	shift; shift
+	shift 2
 	if [ "$USE_DEBIANINSTALLER_INTERACTION" ]; then
 		(echo "I: $name"
 		for x in "$@"; do echo "IA: $x"; done
@@ -107,7 +107,7 @@ progress () {
 	end="$2"
 	name="$3"
 	fmt="$4"
-	shift; shift; shift; shift
+	shift 4
 	if [ "$USE_DEBIANINSTALLER_INTERACTION" ]; then
 		PROGRESS_NOW="$now"
 		PROGRESS_END="$end"
@@ -775,7 +775,7 @@ download_debs () {
 	local m pkgdest debdest debcache
 	m="$1"
 	pkgdest="$2"
-	shift; shift
+	shift 2
 
 	"$PKGDETAILS" PKGS "$m" "$pkgdest" "$@" | (
 		leftover=""
@@ -1088,7 +1088,7 @@ in_target_failmsg () {
 	code="$1"
 	msg="$2"
 	arg="$3"
-	shift; shift; shift
+	shift 3
 	if ! PATH=/sbin:/usr/sbin:/bin:/usr/bin eval "$CHROOT_CMD \"\$@\""; then
 		warning "$code" "$msg" "$arg"
 		# Try to point user at actual failing package.
@@ -1504,7 +1504,7 @@ while (read STDIN, $x, 1) {
 	}
 }' "$@"
 		elif [ "$1" = "GETDEPS" ]; then
-			local pkgdest="$2"; shift; shift
+			local pkgdest="$2"; shift 2
 LC_ALL=C grep "$gropt" '^$|^Package:|^Depends:|^Pre-Depends:'  $pkgdest | perl -e '
 %seen = map { $_ => 1 } @ARGV;
 while (<STDIN>) {
@@ -1532,16 +1532,16 @@ while (<STDIN>) {
 		elif [ "$1" = "PKGS" ]; then
 			local m="$2"
 			local p="$3"
-			shift; shift; shift
+			shift 3
 			LC_ALL=C grep "$gropt" '^$|^Architecture:|^Filename:|^MD5sum:|^Package:|^Priority:|^SHA256:|^Size:|^Version:|^Depends:|^Pre-Depends:' "$p" | pkgdetails_field 1 Package: "$m" "$@"
 		elif [ "$1" = "FIELD" ]; then
 			local f="$2"
 			local m="$3"
 			local p="$4"
-			shift; shift; shift; shift
+			shift 4
 			LC_ALL=C grep "$gropt" '^$|^Package:|^Priority:' "$p" | pkgdetails_field 0 "$f" "$m" "$@"
 		elif [ "$1" = "STANZAS" ]; then
-			local pkgdest="$2"; shift; shift
+			local pkgdest="$2"; shift 2
 			perl -e '
 my $accum = "";
 %seen = map { $_ => 1 } @ARGV;
