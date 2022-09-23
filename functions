@@ -483,15 +483,14 @@ download_indices () {
 	"$DOWNLOAD_INDICES" "$(echo "$@" | tr ' ' '\n' | sort)"
 }
 
-debfor () {
-	(while read pkg path; do
+debfor () (
+	while read pkg path; do
 		for p in "$@"; do
 			[ "$p" = "$pkg" ] || continue;
 			echo "$path"
 		done
 	 done <"$TARGET/debootstrap/debpaths"
-	)
-}
+)
 
 apt_dest () {
 	# args:
