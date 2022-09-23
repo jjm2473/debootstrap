@@ -1,6 +1,6 @@
 ############################################################### smallutils
 
-smallyes() {
+smallyes () {
 	YES="${1-y}"
 	while echo "$YES" 2>/dev/null ; do : ; done
 }
@@ -294,8 +294,7 @@ mirror_style () {
 }
 
 force_md5 () {
-	DEBOOTSTRAP_CHECKSUM_FIELD=MD5SUM
-	export DEBOOTSTRAP_CHECKSUM_FIELD
+	export DEBOOTSTRAP_CHECKSUM_FIELD=MD5SUM
 }
 
 verify_checksum () {
@@ -1366,7 +1365,7 @@ setup_dselect_method () {
 # This function must be updated to support any new architecture which
 # either installs the RTLD in a directory different from /lib or builds
 # multilib library packages.
-setup_merged_usr() {
+setup_merged_usr () {
 	if doing_variant buildd && [ -z "$MERGED_USR" ]; then
 		MERGED_USR="no"
 	fi
