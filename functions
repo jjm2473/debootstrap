@@ -289,8 +289,7 @@ mirror_style () {
 		error 1 BADMIRROR "unknown mirror style"
 		;;
 	esac
-	export DOWNLOAD_INDICES
-	export DOWNLOAD_DEBS
+	export DOWNLOAD_INDICES DOWNLOAD_DEBS
 }
 
 force_md5 () {
