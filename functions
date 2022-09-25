@@ -1635,6 +1635,7 @@ get_next_predep () {
 # this directory. (Both may be forbidden by mount options, e.g. nodev and
 # noexec respectively.)
 check_sane_mount () {
+	local ret=0
 	mkdir -p "$1"
 
 	case "$HOST_OS" in
@@ -1665,13 +1666,9 @@ check_sane_mount () {
 :
 EOF
 	chmod +x "$1/test-exec"
-	if ! "$1/test-exec"; then
-		rm -f "$1/test-exec"
-		return 1
-	fi
+	"$1/test-exec" || ret=1
 	rm -f "$1/test-exec"
-
-	return 0
+	return $ret
 }
 
 read_gpg_status () {
