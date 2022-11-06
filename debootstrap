@@ -68,9 +68,9 @@ RESOLVE_DEPS=true
 WHAT_TO_DO="finddebs dldebs save_variables first_stage second_stage"
 am_doing_phase () {
 	# usage:   if am_doing_phase finddebs; then ...; fi
-	local x;
+	local x _WTD_=" $WHAT_TO_DO "
 	for x in "$@"; do
-		if echo " $WHAT_TO_DO " | grep -q " $x "; then return 0; fi
+		if [ -z "${_WTD_##* $x *}" ]; then return 0; fi
 	done
 	return 1
 }
