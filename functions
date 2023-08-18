@@ -1,6 +1,6 @@
 ############################################################### smallutils
 
-smallyes() {
+smallyes () {
 	YES="${1-y}"
 	while echo "$YES" 2>/dev/null ; do : ; done
 }
@@ -290,13 +290,11 @@ mirror_style () {
 		error 1 BADMIRROR "unknown mirror style"
 		;;
 	esac
-	export DOWNLOAD_INDICES
-	export DOWNLOAD_DEBS
+	export DOWNLOAD_INDICES DOWNLOAD_DEBS
 }
 
 force_md5 () {
-	DEBOOTSTRAP_CHECKSUM_FIELD=MD5SUM
-	export DEBOOTSTRAP_CHECKSUM_FIELD
+	export DEBOOTSTRAP_CHECKSUM_FIELD=MD5SUM
 }
 
 verify_checksum () {
@@ -485,15 +483,14 @@ download_indices () {
 	"$DOWNLOAD_INDICES" "$(echo "$@" | tr ' ' '\n' | sort)"
 }
 
-debfor () {
-	(while read pkg path; do
+debfor () (
+	while read pkg path; do
 		for p in "$@"; do
 			[ "$p" = "$pkg" ] || continue;
 			echo "$path"
 		done
 	 done <"$TARGET/debootstrap/debpaths"
-	)
-}
+)
 
 apt_dest () {
 	# args:
@@ -1375,7 +1372,7 @@ setup_dselect_method () {
 # This function must be updated to support any new architecture which
 # either installs the RTLD in a directory different from /lib or builds
 # multilib library packages.
-setup_merged_usr() {
+setup_merged_usr () {
 	if doing_variant buildd && [ -z "$MERGED_USR" ]; then
 	    case "$CODENAME" in
 		etch*|lenny|squeeze|wheezy|jessie*|stretch|buster|bullseye|bookworm)
@@ -1663,6 +1660,7 @@ get_next_predep () {
 # this directory. (Both may be forbidden by mount options, e.g. nodev and
 # noexec respectively.)
 check_sane_mount () {
+	local ret=0
 	mkdir -p "$1"
 
 	case "$HOST_OS" in
@@ -1693,13 +1691,9 @@ check_sane_mount () {
 :
 EOF
 	chmod +x "$1/test-exec"
-	if ! "$1/test-exec"; then
-		rm -f "$1/test-exec"
-		return 1
-	fi
+	"$1/test-exec" || ret=1
 	rm -f "$1/test-exec"
-
-	return 0
+	return $ret
 }
 
 read_gpg_status () {
