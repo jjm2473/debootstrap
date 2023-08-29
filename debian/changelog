@@ -15,8 +15,16 @@ debootstrap (1.0.128+nmu2+deb12u1) UNRELEASED; urgency=medium
       to assume that merged-/usr is the only layout possible, and is a
       prerequisite for lifting the moratorium imposed by #1035831.
     - Mention --merged-usr in --help output. (Closes: #1031828)
+  * Backport autopkgtest regression fixes from unstable:
+    - Revert fake/schroot-1.6.10-3 to an accurate emulation of the
+      behaviour of schroot 1.6.10-3 (Closes: #983311)
+    - Document schroot 1.6.10-3 with the default profile as expected to
+      fail to use /dev/pts in a lxc >= 3 or Docker container; this is a
+      schroot bug (#983423) and not a debootstrap bug
+    - With these changes, the autopkgtest is confirmed to pass in
+      autopkgtest-virt-qemu (Closes: #983197)
 
- -- Simon McVittie <smcv@debian.org>  Tue, 29 Aug 2023 12:17:43 +0100
+ -- Simon McVittie <smcv@debian.org>  Tue, 29 Aug 2023 17:38:36 +0100
 
 debootstrap (1.0.128+nmu2) unstable; urgency=low
 
