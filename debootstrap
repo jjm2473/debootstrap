@@ -52,6 +52,10 @@ INRELEASE_PATH=""
 DEF_MIRROR="http://deb.debian.org/debian"
 DEF_HTTPS_MIRROR="https://deb.debian.org/debian"
 
+if [ -z "$ARCH_TEST" ]; then
+	ARCH_TEST="/usr/bin/arch-test"
+fi
+
 # set $CONTAINER
 detect_container
 
@@ -652,12 +656,12 @@ fi
 
 ###########################################################################
 
-if [ -x /usr/bin/arch-test ] && am_doing_phase second_stage; then
+if [ -x ${ARCH_TEST} ] && am_doing_phase second_stage; then
 	if doing_variant fakechroot; then
-		ret=0; arch-test "$ARCH" || ret=$?
+		ret=0; ${ARCH_TEST} "$ARCH" || ret=$?
 	# Avoid failure with old arch-test package
-	elif arch-test --version > /dev/null 2>&1; then
-		ret=0; arch-test -c "$TARGET" "$ARCH" || ret=$?
+	elif ${ARCH_TEST} --version > /dev/null 2>&1; then
+		ret=0; ${ARCH_TEST} -c "$TARGET" "$ARCH" || ret=$?
 	else
 		ret=3
 	fi
