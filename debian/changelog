@@ -9,6 +9,23 @@ debootstrap (1.0.123+deb11u2) UNRELEASED; urgency=medium
     merged, and avoiding them saves around 50M in a minbase installation.
     (Closes: #1025657)
 
+  [ Simon McVittie, Luca Boccassi ]
+  * Backport merged-/usr support changes from trixie:
+    - Implement merged-/usr by post-merging.
+      This changes the bootstrap order so that it will be possible for a
+      future version of base-files in trixie/sid to take responsibility for
+      creating the /bin, /sbin, /lib* symlinks, and is a prerequisite for
+      lifting the moratorium imposed by #1035831.
+      (Closes: #1049898; implementation by Helmut Grohne)
+    - functions: Reinstate setup_merged_usr() as it existed before
+      fixing #1049898, for backwards-compatibility with older versions of
+      mmdebstrap.
+    - functions: Default to merged-/usr for suites newer than bookworm,
+      even for the buildd profile. This allows packages targeting trixie
+      to assume that merged-/usr is the only layout possible, and is a
+      prerequisite for lifting the moratorium imposed by #1035831.
+    - Mention --merged-usr in --help output. (Closes: #1031828)
+
  -- Simon McVittie <smcv@debian.org>  Wed, 30 Aug 2023 10:18:26 +0100
 
 debootstrap (1.0.123+deb11u1) bullseye; urgency=medium
