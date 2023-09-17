@@ -109,14 +109,24 @@ sub check_chroot {
     ok(-x "$chroot/usr/bin/hello", 'chroot should have /usr/bin/hello due to --include');
     ok(-d "$chroot/usr/share/doc", 'chroot should have /usr/share/doc');
 
-    if (!defined $ENV{container} || $ENV{container} ne "mmdebstrap-unshare") {
-        diag("not running with container=mmdebstrap-unshare");
+    if (-e "$chroot/dev/null") {
+        # debootstrap was able to populate the chroots /dev, either using mknod or bind mounts
         ok(-c "$chroot/dev/full", '/dev/full should be a character device');
         is(capture(['/usr/bin/stat', '--printf=%t %T %a', "$chroot/dev/full"]),
             '1 7 666', '/dev/full should be device 1,7 with 0666 permissions');
         ok(-c "$chroot/dev/null");
         is(capture(['/usr/bin/stat', '--printf=%t %T %a', "$chroot/dev/null"]),
             '1 3 666', '/dev/null should be device 1,3 with 0666 permissions');
+
+        ok(-e "$chroot/dev/ptmx", "$chroot/dev/ptmx should exist as character device, symlink or bind mount")
+    }
+    else {
+        ok($params{can_mknod} == 0, "mknod was available, $chroot/dev should have been populated")
+
+        # The remaining tests rely on device nodes to either exist or already
+        # being bind-mounted. Their setups are not prepared to deal with the
+        # conditions in an environment with an unshared user namespace.
+        return;
     }
 
     my $did_mknod_ptmx;
@@ -163,10 +173,7 @@ sub check_chroot {
                 cat /etc/debian_version)]),
         $reference);
 
-    # The remaining tests rely on device nodes to either exist or already
-    # being bind-mounted. Their setups are not prepared to deal with the
-    # conditions in an environment with an unshared user namespace as
-    # used in mmdebstrap.
+
     if (defined $ENV{container} && $ENV{container} eq "mmdebstrap-unshare") {
         return;
     }
@@ -319,6 +326,16 @@ else {
     diag("Unable to list /dev/pts/ptmx");
 }
 
+my $can_mknod;
+if (run(qw(mknod -m000 null c 1 3)], '&>', '/dev/null')) {
+    diag("mknod null succeeded");
+    $can_mknod = 1;
+}
+else {
+    diag("mknod null failed, are we in a container?");
+    $can_mknod = 0;
+}
+
 my $can_mknod_ptmx;
 if (run([qw(mknod -m000 ptmx c 5 2)], '&>', '/dev/null')) {
     diag("mknod ptmx succeeded");
@@ -347,7 +364,8 @@ if (!verbose_run([qw(find chroot.d/dev -ls)], '>&2')) {
 
 if ($check_non_docker_env) {
     check_chroot(chroot => 'chroot.d', can_mknod_ptmx => $can_mknod_ptmx,
-        kernel => $kernel, container => $container, has_systemd => 1);
+        kernel => $kernel, container => $container, has_systemd => 1,
+        can_mknod => $can_mknod);
 }
 
 if ($^O ne 'linux') {
@@ -376,7 +394,8 @@ else {
     }
 
     check_chroot(chroot => "$ENV{AUTOPKGTEST_TMP}/from-nspawn.d", can_mknod_ptmx => 0,
-        kernel => $kernel, container => "nspawn");
+        kernel => $kernel, container => "nspawn",
+        can_mknod => $can_mknod);
 }
 
 if (!defined $ENV{container} || $ENV{container} ne "mmdebstrap-unshare") {
