@@ -1229,7 +1229,7 @@ setup_proc () {
 				umount "$TARGET/sys" 2>/dev/null || true
 		else
 			# second-stage in docker, we cannot detect it is inside docker... just ignore warning
-			in_target mount -t sysfs sysfs /sys || true
+			in_target mount -t sysfs sysfs /sys || mount -o rbind /sys "$TARGET/sys" || true
 			umount_on_exit /sys
 		fi
 		on_exit clear_mtab
