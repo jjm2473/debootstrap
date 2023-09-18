@@ -118,10 +118,10 @@ sub check_chroot {
         is(capture(['/usr/bin/stat', '--printf=%t %T %a', "$chroot/dev/null"]),
             '1 3 666', '/dev/null should be device 1,3 with 0666 permissions');
 
-        ok(-e "$chroot/dev/ptmx", "$chroot/dev/ptmx should exist as character device, symlink or bind mount")
+        ok(-e "$chroot/dev/ptmx", "$chroot/dev/ptmx should exist as character device, symlink or bind mount");
     }
     else {
-        ok($params{can_mknod} == 0, "mknod was available, $chroot/dev should have been populated")
+        ok($params{can_mknod} == 0, "mknod was available, $chroot/dev should have been populated");
 
         # The remaining tests rely on device nodes to either exist or already
         # being bind-mounted. Their setups are not prepared to deal with the
@@ -327,7 +327,7 @@ else {
 }
 
 my $can_mknod;
-if (run(qw(mknod -m000 null c 1 3)], '&>', '/dev/null')) {
+if (run([qw(mknod -m000 null c 1 3)], '&>', '/dev/null')) {
     diag("mknod null succeeded");
     $can_mknod = 1;
 }
