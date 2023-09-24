@@ -1159,11 +1159,11 @@ umount_exit_function () {
 	for dir in $UMOUNT_DIRS; do
 		realdir="$(in_target_nofail readlink -f "$dir")"
 		[ "$realdir" ] || continue
-		# if /proc was recursively bind-mounted, because we are running
+		# if /proc or /sys was recursively bind-mounted, because we are running
 		# inside an unshared user namespace inside docker for example,
 		# then it cannot be recursively unmounted (even when mounted
 		# with rslave) so we do it lazily instead
-		if [ "$dir" = "/proc" ]; then
+		if [ "$dir" = "/proc" ] || [ "$dir" = "/sys" ]; then
 			( cd / ; umount --lazy "$TARGET/${realdir#/}" ) || true
 		else
 			( cd / ; umount "$TARGET/${realdir#/}" ) || true
@@ -1229,7 +1229,7 @@ setup_proc () {
 				umount "$TARGET/sys" 2>/dev/null || true
 		else
 			# second-stage in docker, we cannot detect it is inside docker... just ignore warning
-			in_target mount -t sysfs sysfs /sys || true
+			in_target mount -t sysfs sysfs /sys || mount -o rbind /sys "$TARGET/sys" || true
 			umount_on_exit /sys
 		fi
 		on_exit clear_mtab
@@ -1261,16 +1261,10 @@ setup_devices () {
 		touch "$TARGET/dev/console"
 		;;
 	    *)
-		case "$CONTAINER" in
-		    (lxc | lxc-libvirt | mmdebstrap-unshare)
-			if ! setup_devices_simple; then
-				setup_devices_bind
-			fi
-			return 0
-			;;
-		esac
-
-		setup_devices_simple
+		if ! setup_devices_simple; then
+		    warning MKNOD "setup_devices_simple failed, falling back to bind mounting ; you will need to setup bind mounts to enter the chroot!"
+		    setup_devices_bind
+		fi
 		;;
 	esac
 }
@@ -1315,6 +1309,14 @@ mknod_if_needed () {
 
 
 setup_devices_simple () {
+	# Test if target is mounted with nodev
+	mknod "$TARGET/dev/test-nodev" c 1 3 || return 1
+	if ! echo test > "$TARGET/dev/test-nodev"; then
+		rm -f "$TARGET/dev/test-nodev"
+		return 1
+	fi
+	rm -f "$TARGET/dev/test-nodev"
+
 	# The list of devices that can be created in a container comes from
 	# src/core/cgroup.c in the systemd source tree.
 	mknod_if_needed "$TARGET/dev/null"        c 1 3
@@ -1347,7 +1349,11 @@ setup_devices_fakechroot () {
 
 setup_devices_bind () {
 	local device
-	mount -t tmpfs nodev "$TARGET/dev"
+	# In certain setups involving user namespaces the sticky bit will result
+	# EACCESS when accessing bind mounted devices, see this for an explaination:
+	# https://unix.stackexchange.com/questions/619814/why-do-bind-mounts-of-device-nodes-break-with-eacces-in-root-of-a-tmpfs
+	# This is worked around by removing the sticky bit.
+	mount -t tmpfs -o mode=0755 nodev "$TARGET/dev"
 	umount_on_exit /dev
 	for device in null zero full random urandom tty pts shm ptmx; do
 		if [ -d "/dev/$device" ]; then
@@ -1766,31 +1772,10 @@ get_next_predep () {
 
 ################################################################### helpers
 
-# Return zero if it is possible to create devices and execute programs in
-# this directory. (Both may be forbidden by mount options, e.g. nodev and
-# noexec respectively.)
-check_sane_mount () {
+# Return zero if it is possible to create and execute programs in this
+# directory, this could be forbidden e.g. by mounting with noexec
+check_sane_mount_exec () {
 	mkdir -p "$1"
-
-	case "$HOST_OS" in
-	    *freebsd*|hurd*)
-		;;
-	    *)
-		if ! doing_variant fakechroot; then
-		case "$CONTAINER" in
-		  lxc|lxc-libvirt|mmdebstrap-unshare)
-		    ;;
-		  *)
-		    mknod "$1/test-dev-null" c 1 3 || return 1
-		    if ! echo test > "$1/test-dev-null"; then
-			rm -f "$1/test-dev-null"
-				return 1
-		    fi
-		    rm -f "$1/test-dev-null"
-		    ;;
-		esac
-		fi
-	esac
 
 	SH="/bin/sh"
 	[ -x "$SH" ] || SH="$(which sh)"
