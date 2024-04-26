@@ -1607,7 +1607,7 @@ sub emit_or_store_pkg {
 		# Store the output for deduplicated emission later
 		$outputs{$output_val} = $output;
 	} else {
-		print $output if defined $output;
+		print $output if defined $output_val;
 	}
 }
 
@@ -1628,12 +1628,22 @@ while (<STDIN>) {
 		$fil = $v if ($f eq "filename:");
 		$chk = $v if ($f eq $chksumfield);
 		$siz = $v if ($f eq "size:");
+		@prov = map(s/ .*$//r, split(/, */, $v)) if ($field eq "package:" and $f eq "provides:");
 		$val = $v if ($f eq $field);
 	} elsif (/^$/) {
-		if (defined $val && defined $expected{$val}) {
+		if (defined $val) {
 			$output = sprintf "%s %s %s %s %s %s %s",
 			 $pkg, $ver, $arc, $mirror, $fil, $chk, $siz;
-			$output_val = $val;
+			if (defined $expected{$val}) {
+				$output_val = $val;
+			} elsif (@prov) {
+				foreach my $provided (@prov) {
+					if (defined $expected{$provided}) {
+						$output_val = $provided;
+					}
+				}
+				undef @prov;
+			}
 		}
 		undef $val;
 	}
@@ -1701,7 +1711,7 @@ while (<STDIN>) {
 			local m="$2"
 			local p="$3"
 			shift; shift; shift
-			LC_ALL=C grep "$gropt" '^$|^Architecture:|^Filename:|^MD5sum:|^Package:|^Priority:|^SHA256:|^Size:|^Version:|^Depends:|^Pre-Depends:' "$p" | pkgdetails_field 1 Package: "$m" "$@"
+			LC_ALL=C grep "$gropt" '^$|^Architecture:|^Filename:|^MD5sum:|^Package:|^Priority:|^Provides:|^SHA256:|^Size:|^Version:|^Depends:|^Pre-Depends:' "$p" | pkgdetails_field 1 Package: "$m" "$@"
 		elif [ "$1" = "FIELD" ]; then
 			local f="$2"
 			local m="$3"
