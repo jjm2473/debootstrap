@@ -1489,6 +1489,7 @@ merge_usr() {
 	if doing_variant buildd && [ -z "$MERGED_USR" ]; then
 	    case "$CODENAME" in
 		etch*|lenny|squeeze|wheezy|jessie*|stretch|buster|bullseye|bookworm)
+		    info SANITYCHECK "Refusing to set up merged-/usr for bookworm and earlier. Following a TC decision, builds for bookworm and earlier must be done in an unmerged chroot to prevent producing packages that are broken on an unmerged system."
 		    MERGED_USR="no"
 		    ;;
 	    esac
