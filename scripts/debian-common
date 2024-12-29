@@ -107,17 +107,19 @@ first_stage_install () {
 	esac
 
 	case "$CODENAME" in
-		# "merged-usr" blacklist for past releases
-		etch*|lenny|squeeze|wheezy|jessie*|stretch)
-			[ -z "$MERGED_USR" ] && MERGED_USR="no"
-		;;
 		buster|bullseye|bookworm)
 			[ -z "$MERGED_USR" ] && doing_variant buildd && MERGED_USR="no"
 		;;
 	esac
 
 	extract $required
-	merge_usr
+	# There are only three releases where we should merge by default.
+	# Before buster, things default to unmerged. Since trixie, base-files
+	# is responsible for merging. We still need to call merge_usr when
+	# opting out to install the flag file.
+	if [ "$MERGED_USR" = yes ] || [ "$CODENAME" = bullseye ] || [ "$CODENAME" = buster ] || [ "$CODENAME" = bookworm ]; then
+		merge_usr
+	fi
 
 	mkdir -p "$TARGET/var/lib/dpkg"
 	: >"$TARGET/var/lib/dpkg/status"
