@@ -1,3 +1,9 @@
+debootstrap (1.0.128+nmu2+deb12u2) bookworm; urgency=medium
+
+  * Do not pull in usr-is-merged in trixie/sid (Closes: #1091649)
+
+ -- Luca Boccassi <bluca@debian.org>  Sun, 29 Dec 2024 19:02:52 +0000
+
 debootstrap (1.0.128+nmu2+deb12u1) bookworm; urgency=medium
 
   * Non-maintainer upload targeting Debian 12.2, with maintainer approval
