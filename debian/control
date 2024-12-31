@@ -16,6 +16,7 @@ Multi-Arch: foreign
 Depends: ${misc:Depends}, wget, distro-info
 Recommends: sopv | sqv | gpgv, mount, ${debootstrap:Recommends}
 Suggests: squid-deb-proxy-client, ${debootstrap:Suggests}
+Breaks: mmdebstrap (<< 1.3.8)
 Description: Bootstrap a basic Debian system
  debootstrap is used to create a Debian base system from scratch,
  without requiring the availability of dpkg or apt. It does this by
