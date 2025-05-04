@@ -1510,9 +1510,7 @@ merge_usr() {
 		*)
 		    mkdir -p "$TARGET/etc"
 		    echo "this system will not be supported in the future" > "$TARGET/etc/unsupported-skip-usrmerge-conversion"
-		    if ! doing_variant buildd; then
-			warning SANITYCHECK "Upgrading non-merged-/usr environments post-bookworm is unsupported. Only do this for CI/QA infrastructure that will be re-bootstrapped rather than upgraded."
-		    fi
+		    warning SANITYCHECK "Upgrading non-merged-/usr environments post-bookworm is unsupported. Only do this for CI/QA infrastructure that will be re-bootstrapped rather than upgraded."
 		    ;;
 	    esac
 	    return 0;
