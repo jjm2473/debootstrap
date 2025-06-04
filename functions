@@ -567,21 +567,36 @@ extract_release_components () {
 	fi
 }
 
-repo_supports_arch_all () {
-	local a no_arch_all_support
-	local reldest="$1"; shift
-	TMPARCHS="$(sed -n 's/Architectures: *//p' "$reldest")"
-	ARCH_ALL_SUPPORTED=0
-	for a in $TMPARCHS ; do
+suite_supports_arch_all () {
+	# Suite to check
+	local s="$1"; shift
+
+	local a no_arch_all_support tmparchs reldest
+	local ret_supported=1 # not supported by default
+	local m1="${MIRRORS%% *}"
+	reldest="$TARGET/$($DLDEST rel "$s" "$m1" "dists/$s/Release")"
+	tmparchs="$(sed -n 's/Architectures: *//p' "$reldest")"
+	for a in $tmparchs ; do
 		if [ "$a" = "all" ]; then
-			ARCH_ALL_SUPPORTED=1
+			ret_supported=0
 			break
 		fi
 	done
 
 	no_arch_all_support=$(grep "^No-Support-for-Architecture-all: Packages$" "$reldest" || true)
 	if [ "$no_arch_all_support" != "" ]; then
-		ARCH_ALL_SUPPORTED=0
+		ret_supported=1
+	fi
+
+	return "$ret_supported"
+}
+
+# Print 'all' if supported by suite, otherwise nothing.
+# Useful when iterating over word-split architectures to include all only
+# if needed.
+all_if_supported_in_suite() {
+	if suite_supports_arch_all "$1"; then
+		echo all
 	fi
 }
 
@@ -709,7 +724,7 @@ download_release_sig () {
 download_release_indices () {
 	local m1 inreldest reldest relsigdest totalpkgs \
 	      subpath xzi bz2i gzi normi i ext \
-	      donepkgs pkgdest acquirebyhash archs s c a m
+	      donepkgs pkgdest acquirebyhash s c a m
 	m1="${MIRRORS%% *}"
 	for s in $SUITE $EXTRA_SUITES; do
 		inreldest="$TARGET/$($DLDEST rel "$s" "$m1" "dists/$s/InRelease")"
@@ -722,16 +737,9 @@ download_release_indices () {
 
 		extract_release_components "$reldest"
 
-		repo_supports_arch_all "$reldest"
-
-		archs="$ARCH"
-		if [ $ARCH_ALL_SUPPORTED -eq 1 ]; then
-			archs="all $ARCH"
-		fi
-
 		acquirebyhash=$(grep "^Acquire-By-Hash: yes$" "$reldest" || true)
 
-		for a in $archs; do
+		for a in $(all_if_supported_in_suite "$s") $ARCH; do
 			totalpkgs=0
 			for c in $COMPONENTS; do
 				subpath="$c/binary-$a/Packages"
@@ -859,7 +867,7 @@ download_debs () {
 
 download_release () {
 	local m1 numdebs countdebs totaldebs leftoverdebs path pkgdest \
-	      dloaddebs archs s c a m
+	      dloaddebs s c a m
 	m1="${MIRRORS%% *}"
 
 	numdebs="$#"
@@ -874,13 +882,8 @@ download_release () {
 	leftoverdebs=$(printf "%s" "$leftoverdebs"|tr ' ' '\n'|sort -u|tr '\n' ' ')
 	numdebs=$(printf "%s" "$leftoverdebs"|wc -w)
 
-	archs="$ARCH"
-	if [ $ARCH_ALL_SUPPORTED -eq 1 ]; then
-		archs="all $ARCH"
-	fi
-
 	for s in $SUITE $EXTRA_SUITES; do
-		for a in $archs; do
+		for a in $(all_if_supported_in_suite "$s") $ARCH; do
 			for c in $COMPONENTS; do
 				if [ "$countdebs" -ge "$numdebs" ]; then break; fi
 
@@ -914,7 +917,7 @@ download_release () {
 
 	pkgs_to_get="$*"
 	for s in $SUITE $EXTRA_SUITES; do
-		for a in $archs; do
+		for a in $(all_if_supported_in_suite "$s") $ARCH; do
 			for c in $COMPONENTS; do
 				path="dists/$s/$c/binary-$a/Packages"
 				for m in $MIRRORS; do
@@ -1012,15 +1015,10 @@ get_debs () {
 	field="$1"
 	shift
 
-	archs="$ARCH"
-	if [ $ARCH_ALL_SUPPORTED -eq 1 ]; then
-		archs="all $ARCH"
-	fi
-
 	for m1 in $MIRRORS; do
 		for s in $SUITE $EXTRA_SUITES; do
 			for c in $COMPONENTS; do
-				for a in $archs; do
+				for a in $(all_if_supported_in_suite "$s") $ARCH; do
 					path="dists/$s/$c/binary-$a/Packages"
 					pkgdest="$TARGET/$($DLDEST pkg "$s" "$c" "$a" "$m1" "$path")"
 					"$PKGDETAILS" FIELD "$field" "$m1" "$pkgdest" "$@" | sed 's/ .*//'
@@ -1762,15 +1760,10 @@ resolve_deps () {
 	local ALLPKGS2="";
 	local s c a
 
-	archs="$ARCH"
-	if [ $ARCH_ALL_SUPPORTED -eq 1 ]; then
-		archs="all $ARCH"
-	fi
-
 	while [ "$PKGS" != "" ]; do
 		local NEWPKGS=""
-		for a in $archs; do
-			for s in $SUITE $EXTRA_SUITES; do
+		for s in $SUITE $EXTRA_SUITES; do
+			for a in $(all_if_supported_in_suite "$s") $ARCH; do
 				for c in ${COMPONENTS:-$(echo "${USE_COMPONENTS}" | tr '|' ' ')}; do
 					local path pkgdest
 					path="dists/$s/$c/binary-$a/Packages"
@@ -1784,8 +1777,8 @@ resolve_deps () {
 		fi
 		PKGS=$(echo "$PKGS $NEWPKGS" | tr ' ' '\n' | sort | uniq)
 		local REALPKGS=""
-		for a in $archs; do
-			for s in $SUITE $EXTRA_SUITES; do
+		for s in $SUITE $EXTRA_SUITES; do
+			for a in $(all_if_supported_in_suite "$s") $ARCH; do
 				for c in ${COMPONENTS:-$(echo "${USE_COMPONENTS}" | tr '|' ' ')}; do
 					local path pkgdest
 					path="dists/$s/$c/binary-$a/Packages"
@@ -1806,13 +1799,8 @@ setup_available () {
 	local m1 c path pkgdest pkg
 	m1="${MIRRORS%% *}"
 
-	archs="$ARCH"
-	if [ $ARCH_ALL_SUPPORTED -eq 1 ]; then
-		archs="all $ARCH"
-	fi
-
 	for s in $SUITE $EXTRA_SUITES; do
-		for a in $archs; do
+		for a in $(all_if_supported_in_suite "$s") $ARCH; do
 			for c in ${COMPONENTS:-$(echo "${USE_COMPONENTS}" | tr '|' ' ')}; do
 				path="dists/$s/$c/binary-$a/Packages"
 				pkgdest="$TARGET/$($DLDEST pkg "$s" "$c" "$a" "$m1" "$path")"
