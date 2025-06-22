@@ -125,7 +125,11 @@ first_stage_install () {
 
 	setup_etc
 	if [ ! -e "$TARGET/etc/fstab" ]; then
-		echo '# UNCONFIGURED FSTAB FOR BASE SYSTEM' > "$TARGET/etc/fstab"
+		cat > "$TARGET/etc/fstab" <<EOF
+# UNCONFIGURED FSTAB FOR BASE SYSTEM
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+EOF
 		chown 0:0 "$TARGET/etc/fstab"; chmod 644 "$TARGET/etc/fstab"
 	fi
 

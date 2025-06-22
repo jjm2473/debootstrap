@@ -1,3 +1,11 @@
+debootstrap (1.0.142) UNRELEASED; urgency=medium
+
+  [ Steve McIntyre ]
+  * fstab: add more helpful boilerplate. Thanks to Marc Haber for the
+    suggestion. Closes: #1107594
+
+ -- Steve McIntyre <93sam@debian.org>  Sun, 22 Jun 2025 21:41:04 +0100
+
 debootstrap (1.0.141) unstable; urgency=medium
 
   [ Jeremy Bícha ]
