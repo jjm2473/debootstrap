@@ -453,7 +453,7 @@ just_get () {
 		error 1 NOTPREDL "%s was not pre-downloaded" "${from#null:}"
 	elif [ "${from#http://}" != "$from" ] || [ "${from#https://}" != "$from" ] || [ "${from#ftp://}" != "$from" ]; then
 		# http/https/ftp mirror
-		if wgetprogress ${CHECKCERTIF:+"$CHECKCERTIF"} ${CERTIFICATE:+"$CERTIFICATE"} ${PRIVATEKEY:+"$PRIVATEKEY"} -O "$dest" "$from"; then
+		if wgetprogress ${CHECKCERTIF:+"$CHECKCERTIF"} ${CERTIFICATE:+"$CERTIFICATE"} ${PRIVATEKEY:+"$PRIVATEKEY"} ${CACERTIFICATE:+"$CACERTIFICATE"} -O "$dest" "$from"; then
 			return 0
 		else
 			rm -f "$dest"
