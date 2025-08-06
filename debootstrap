@@ -433,7 +433,7 @@ if [ $# != 0 ] ; then
 		CHECKCERTIF="--no-check-certificate"
 		shift
 		;;
-		--inrelease-path|--inrelease-path=?*)
+	    --inrelease-path|--inrelease-path=?*)
 		if [ "$1" = "--inrelease-path" ] && [ -n "$2" ]; then
 			INRELEASE_PATH="$2"
 			shift 2
