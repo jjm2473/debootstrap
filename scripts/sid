@@ -3,7 +3,12 @@ mirror_style release
 download_style apt
 finddebs_style from-indices
 variants - buildd fakechroot minbase
-keyring /usr/share/keyrings/debian-archive-keyring.gpg
+if [ -e /usr/share/keyrings/debian-archive-keyring.pgp ]; then
+  # Starting with Debian 13 (trixie).
+  keyring /usr/share/keyrings/debian-archive-keyring.pgp
+else
+  keyring /usr/share/keyrings/debian-archive-keyring.gpg
+fi
 
 # include common settings
 if [ -e "$DEBOOTSTRAP_DIR/scripts/debian-common" ]; then
