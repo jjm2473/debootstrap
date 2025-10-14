@@ -338,7 +338,7 @@ my $testing = $distro_info->testing;
 
 # Should specify multiple components for checking (see Bug#898738)
 if (!verbose_run([length($ENV{DEBOOTSTRAP_SCRIPT}) ? $ENV{DEBOOTSTRAP_SCRIPT} : 'debootstrap',
-            '--include=debootstrap,debian-archive-keyring,gnupg,hello,systemd',
+            '--include=debootstrap,debian-archive-keyring,gnupg,hello,systemd,bsdutils',
             "--variant=$variant",
             '--components=main,contrib,non-free',
             $testing, 'chroot.d', $mirror], '>&2')) {
@@ -374,7 +374,7 @@ else {
             '--bind-ro=/usr/sbin/debootstrap',
             '--bind-ro=/usr/share/debootstrap',
             '--',
-            'debootstrap', '--include=hello', "--variant=$variant",
+            'debootstrap', '--include=hello,bsdutils', "--variant=$variant",
             $testing, '/mnt/from-nspawn.d', $mirror], '>&2')) {
         BAIL_OUT("debootstrap wrapped in systemd-nspawn failed: $?");
     }
