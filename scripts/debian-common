@@ -235,13 +235,6 @@ Status: install ok installed" >> "$TARGET/var/lib/dpkg/status"
 exit 101" > "$TARGET/usr/sbin/policy-rc.d"
 	chmod 755 "$TARGET/usr/sbin/policy-rc.d"
 
-	mv "$TARGET/sbin/start-stop-daemon" "$TARGET/sbin/start-stop-daemon.REAL"
-	echo \
-"#!/bin/sh
-echo
-echo \"Warning: Fake start-stop-daemon called, doing nothing\"" > "$TARGET/sbin/start-stop-daemon"
-	chmod 755 "$TARGET/sbin/start-stop-daemon"
-
 	setup_dselect_method apt
 
 	smallyes '' |
@@ -282,7 +275,6 @@ echo \"Warning: Fake start-stop-daemon called, doing nothing\"" > "$TARGET/sbin/
 			dpkg_progress $baseprog $bases CONFBASE "Configuring base system" CONFIGURING
 	fi
 
-	mv "$TARGET/sbin/start-stop-daemon.REAL" "$TARGET/sbin/start-stop-daemon"
 	rm -f "$TARGET/usr/sbin/policy-rc.d"
 
 	progress $bases $bases CONFBASE "Configuring base system"
