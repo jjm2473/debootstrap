@@ -745,8 +745,7 @@ if am_doing_phase finddebs; then
 
 	work_out_debs
 
-	base=$(without "$base $ADDITIONAL" "$EXCLUDE")
-	required=$(without "$required" "$EXCLUDE")
+	base="$base $ADDITIONAL"
 
 	if [ "$RESOLVE_DEPS" = true ]; then
 		requiredX=$(echo "$required" | tr ' ' '\n' | sort | uniq)
@@ -776,7 +775,8 @@ if am_doing_phase finddebs; then
 			fi
 		fi
 	fi
-
+	base=$(without "$base $ADDITIONAL" "$EXCLUDE")
+	required=$(without "$required" "$EXCLUDE")
 	all_debs="$required $base"
 fi
 
