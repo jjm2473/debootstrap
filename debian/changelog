@@ -399,6 +399,9 @@ debootstrap (1.0.124) experimental; urgency=medium
   [ YunQiang Su ]
   * stage1: re-mkdir /proc if it is a symlink instead of umount. (Closes: #968927)
 
+  [ Sven Mueller ]
+  * Add full-output mode. (Closes: #971700)
+
   [ Luca Falavigna ]
   * Add (Ubuntu) hirsute as a symlink to gutsy.
 

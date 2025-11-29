@@ -43,6 +43,7 @@ ADDITIONAL=""
 EXCLUDE=""
 EXCLUDE_DEPENDENCY=""
 VERBOSE=""
+FULL_OUTPUT=""
 CERTIFICATE=""
 CACERTIFICATE=""
 CHECKCERTIF=""
@@ -323,7 +324,12 @@ if [ $# != 0 ] ; then
 		export VERBOSE
 		shift 1
 		;;
-	    --extra-suites|--extra-suites=?*)
+		--full-output)
+		FULL_OUTPUT="yes"
+		export FULL_OUTPUT
+		shift 1
+		;;
+		--extra-suites|--extra-suites=?*)
 		if [ "$1" = "--extra-suites" ] && [ -n "$2" ]; then
 			EXTRA_SUITES="$2"
 			shift 2
@@ -668,6 +674,11 @@ elif am_doing_phase printdebs; then
 	#    stderr: I:/W:/etc information
 	#    stdout: debs needed
 	exec 4>&2
+elif [ "$FULL_OUTPUT" = yes ]; then
+	# stdout: I:/W:/etc information
+	# stderr: full log of debootstrap run (stdout/stderr combined)
+	exec 4>&1
+	exec >&2
 else
 	#    stderr: used in exceptional circumstances only
 	#    stdout: I:/W:/etc information
