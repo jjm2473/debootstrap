@@ -1224,15 +1224,22 @@ umount_exit_function () {
 	for dir in $UMOUNT_DIRS; do
 		realdir="$(in_target_nofail readlink -f "$dir")"
 		[ "$realdir" ] || continue
-		# if /proc was recursively bind-mounted, because we are running
-		# inside an unshared user namespace inside docker for example,
-		# then it cannot be recursively unmounted (even when mounted
-		# with rslave) so we do it lazily instead
-		if [ "$dir" = "/proc" ]; then
-			( cd / ; umount --lazy "$TARGET/${realdir#/}" ) || true
-		else
+		case "$HOST_OS" in
+		hurd*)
 			( cd / ; umount "$TARGET/${realdir#/}" ) || true
-		fi
+			;;
+		*)
+			# if /proc was recursively bind-mounted, because we are running
+			# inside an unshared user namespace inside docker for example,
+			# then it cannot be recursively unmounted (even when mounted
+			# with rslave) so we do it lazily instead
+			if [ "$dir" = "/proc" ]; then
+				( cd / ; umount --lazy "$TARGET/${realdir#/}" ) || true
+			else
+				( cd / ; umount "$TARGET/${realdir#/}" ) || true
+			fi
+			;;
+		esac
 	done
 }
 
@@ -1266,6 +1273,7 @@ setup_proc () {
 		;;
 	    hurd*)
 		if [ "$TARGET" != / ]; then
+			umount_on_exit /proc
 			settrans -a "$TARGET/proc" /hurd/firmlink /proc
 		fi
 		;;
@@ -1351,6 +1359,8 @@ setup_dynamic_devices () {
 		in_target /usr/lib/hurd/setup-translators -k
 		# firmlink $TARGET/{dev,servers} to the system ones.
 		if [ "$TARGET" != / ]; then
+			umount_on_exit /dev
+			umount_on_exit /servers
 			settrans -a "$TARGET/dev" /hurd/firmlink /dev
 			settrans -a "$TARGET/servers" /hurd/firmlink /servers
 		fi
