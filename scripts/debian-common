@@ -135,7 +135,7 @@ EOF
 
 	setup_devices
 
-	if doing_variant fakechroot || [ "$CONTAINER" = "docker" ]; then
+	if doing_variant fakechroot || ([ "$CONTAINER" = "docker" ] && ! in_chroot ); then
 		setup_proc_symlink
 	fi
 }
