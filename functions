@@ -391,6 +391,7 @@ get () {
 		iters="0"
 
 		case "$typ" in
+		    zst) from="$from_base.zst"; dest="$dest_base.zst" ;;
 		    xz)  from="$from_base.xz"; dest="$dest_base.xz" ;;
 		    bz2) from="$from_base.bz2"; dest="$dest_base.bz2" ;;
 		    gz)  from="$from_base.gz"; dest="$dest_base.gz" ;;
@@ -431,6 +432,7 @@ get () {
 				    gz)  gunzip "$dest" ;;
 				    bz2) bunzip2 "$dest" ;;
 				    xz)  unxz "$dest" ;;
+				    zst) unzstd --quiet --rm "$dest" ;;
 				esac
 				return 0
 			else
@@ -723,7 +725,7 @@ download_release_sig () {
 
 download_release_indices () {
 	local m1 inreldest reldest relsigdest totalpkgs \
-	      subpath xzi bz2i gzi normi i ext \
+	      subpath zsti xzi bz2i gzi normi i ext \
 	      donepkgs pkgdest acquirebyhash s c a m
 	m1="${MIRRORS%% *}"
 	for s in $SUITE $EXTRA_SUITES; do
@@ -743,12 +745,15 @@ download_release_indices () {
 			totalpkgs=0
 			for c in $COMPONENTS; do
 				subpath="$c/binary-$a/Packages"
+				zsti="$(get_release_checksum "$reldest" "$subpath.zst")"
 				xzi="$(get_release_checksum "$reldest" "$subpath.xz")"
 				bz2i="$(get_release_checksum "$reldest" "$subpath.bz2")"
 				gzi="$(get_release_checksum "$reldest" "$subpath.gz")"
 				normi="$(get_release_checksum "$reldest" "$subpath")"
 				if [ "$normi" != "" ]; then
 					i="$normi"
+				elif in_path unzstd && [ "$zsti" != "" ]; then
+					i="$zsti"
 				elif in_path bunzip2 && [ "$bz2i" != "" ]; then
 					i="$bz2i"
 				elif in_path unxz && [ "$xzi" != "" ]; then
@@ -770,6 +775,7 @@ download_release_indices () {
 				subpath="$c/binary-$a/Packages"
 				path="dists/$s/$subpath"
 				xzi="$(get_release_checksum "$reldest" "$subpath.xz")"
+				zsti="$(get_release_checksum "$reldest" "$subpath.zst")"
 				bz2i="$(get_release_checksum "$reldest" "$subpath.bz2")"
 				gzi="$(get_release_checksum "$reldest" "$subpath.gz")"
 				normi="$(get_release_checksum "$reldest" "$subpath")"
@@ -780,6 +786,10 @@ download_release_indices () {
 				if [ "$normi" != "" ]; then
 					ext="$ext $normi ."
 					i="$normi"
+				fi
+				if in_path unzstd && [ "$zsti" != "" ]; then
+					ext="$ext $zsti zst"
+					i="${i:-$zsti}"
 				fi
 				if in_path unxz && [ "$xzi" != "" ]; then
 					ext="$ext $xzi xz"
