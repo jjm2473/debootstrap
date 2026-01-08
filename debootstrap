@@ -249,6 +249,46 @@ if [ $# != 0 ] ; then
 		else
 			error 1 NEEDARG "option requires an argument %s" "$1"
 		fi
+
+		# Some people use architecture name in different manner
+		# What you must know about "arch"...
+		#
+		# Debian:  amd64   armel   arm64    ppc64el
+		# arch(1): x86_64  armv7l  aarch64  ? # same as "uname -m"
+		# Linux:   x86_64  arm     arm64    powerpc
+		# Qemu:    x86_64  arm     aarch64  ppc64le
+		#
+		# So normalize it to Debian's one
+
+		case "$ARCH" in
+			x86[_-]64)
+				ARCH_SPECIFIED="$ARCH"
+				ARCH="amd64"
+				;;
+			x86|i[4-6]86)
+				ARCH_SPECIFIED="$ARCH"
+				ARCH="i386"
+				;;
+			aarch64)
+				ARCH_SPECIFIED="$ARCH"
+				ARCH="arm64"
+				;;
+			arm|armv7l)
+				ARCH_SPECIFIED="$ARCH"
+				ARCH="armel"
+				;;
+			ppc64le)
+				ARCH_SPECIFIED="$ARCH"
+				ARCH="ppc64el"
+				;;
+			*)
+				;;
+		esac
+
+		if [ -n "$ARCH_SPECIFIED" ]; then
+			echo "I: Set target architecture as \"$ARCH\", instead of $ARCH_SPECIFIED"
+		fi
+
 		;;
 	    --extractor|--extractor=?*)
 		if [ "$1" = "--extractor" ] && [ -n "$2" ] ; then
